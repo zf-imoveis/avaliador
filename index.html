@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Avaliador de Preço · Zildo Jr.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@400;500;600&display=swap">
+<style>
+/* VOICE: consultor elegante e direto, como o Zildo Jr. falando com o cliente
+   IDEA: a ficha de avaliação que o corretor preenche na mesa do cliente
+   PICTURE: o veredito grande e uma régua de preço com três faixas (rápida, normal, demorada)
+   COLOUR and TYPE: guia Zildo Jr. — marinho #0C2738, creme #FAF3E8, areia #EFE4D3, dourado #8A6331; Crimson Text + DM Sans
+   LAYOUT: formulário em coluna à esquerda, resultado ao vivo à direita; empilha no celular */
+:root{color-scheme:light;--bg:#FAF3E8;--bg2:#EFE4D3;--ink:#0C2738;--soft:#566876;--gold:#8A6331;--line:#D8C6A8;
+--navy:#0C2738;--on:#FAF3E8;--goldL:#D9B57E;--z1:#2F6B5E;--z2:#8A6331;--z3:#9A4A2E}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0C2738;--bg2:#16384D;--ink:#FAF3E8;--soft:#B5C1CA;--gold:#D9B57E;--line:#2C4E63;--navy:#081A26;--z1:#7FC2B1;--z2:#D9B57E;--z3:#E79A7C}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0C2738;--bg2:#16384D;--ink:#FAF3E8;--soft:#B5C1CA;--gold:#D9B57E;--line:#2C4E63;--navy:#081A26;--z1:#7FC2B1;--z2:#D9B57E;--z3:#E79A7C}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Crimson Text",Georgia,serif;font-weight:400;margin:0;line-height:1.05;text-wrap:balance}
+.top{background:var(--navy);color:var(--on);padding:22px max(5vw,16px);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.top h1{font-size:clamp(30px,4vw,44px)}.top h1 i{color:var(--goldL)}
+.top p{margin:4px 0 0;color:#B5C1CA;font-size:15px}
+.sig{font-family:"Crimson Text",serif;font-size:22px;text-align:right;line-height:1.2}.sig i{color:var(--goldL)}.sig small{display:block;font-family:"DM Sans";font-size:13px;color:#B5C1CA;letter-spacing:.02em}
+main{max-width:1240px;margin:0 auto;padding:clamp(20px,4vw,48px) max(5vw,16px);display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+form{background:var(--bg2);border-radius:10px;padding:24px;display:grid;gap:18px}
+label{display:grid;gap:6px;font-weight:500;font-size:15px}
+.hint{font-weight:400;color:var(--soft);font-size:13px}
+input,select{font:16px "DM Sans",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:11px 12px;min-height:46px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px}
+.seg button{border:0;border-radius:999px;background:transparent;color:var(--ink);min-height:44px;padding:10px;font:600 16px "DM Sans",sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--navy);color:var(--on)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+details{font-size:14px;color:var(--soft)}summary{cursor:pointer;min-height:32px}
+.res{display:grid;gap:22px}
+.verdict{background:var(--navy);color:var(--on);border-radius:10px;padding:clamp(22px,3vw,36px)}
+.tag{display:inline-block;border-radius:999px;padding:6px 14px;font-weight:600;font-size:14px;background:var(--goldL);color:var(--navy)}
+.verdict h2{font-size:clamp(34px,5vw,52px);margin:14px 0 6px}.verdict h2 i{color:var(--goldL)}
+.verdict p{margin:0;color:#D5DEE4;max-width:60ch}
+.big{display:flex;gap:28px;flex-wrap:wrap;margin-top:20px}
+.big div{display:grid}.big b{font-family:"Crimson Text",serif;font-weight:400;font-size:clamp(28px,3.4vw,40px);color:var(--goldL);white-space:nowrap}.big span{font-size:13px;color:#B5C1CA}
+.gauge{position:relative;padding-top:38px;margin:0 4px}
+.bar{display:flex;height:16px;border-radius:999px;overflow:hidden}
+.bar i{flex:1}.bar i:nth-child(1){background:var(--z1)}.bar i:nth-child(2){background:var(--z2)}.bar i:nth-child(3){background:var(--z3)}
+.mk{position:absolute;top:0;width:0;height:56px;transition:left .4s ease}
+.mk span{position:absolute;top:0;left:0;font-size:13px;font-weight:600;background:var(--ink);color:var(--bg);padding:2px 8px;border-radius:6px;white-space:nowrap}
+.mk::after{content:"";position:absolute;left:-1px;top:24px;width:2px;height:28px;background:var(--ink)}
+.zl{display:flex;justify-content:space-between;font-size:13px;color:var(--soft);margin-top:8px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px;background:var(--bg)}
+.card.on{border:2px solid var(--gold);background:var(--bg2)}
+.card h3{font-size:22px}.card .v{font-family:"Crimson Text",serif;font-size:26px;line-height:1.15;margin:6px 0 4px}.card .v b{font-weight:400;white-space:nowrap}.card p{margin:0;font-size:14px;color:var(--soft)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.src{font-size:13px;color:var(--soft);border-top:1px solid var(--line);padding-top:12px}
+.act{display:flex;gap:10px;flex-wrap:wrap}
+.act button{font:600 15px "DM Sans",sans-serif;border-radius:999px;padding:12px 20px;min-height:46px;cursor:pointer;border:1px solid var(--ink);background:transparent;color:var(--ink)}
+.act button.pri{background:var(--navy);color:var(--on);border-color:var(--navy)}
+.ok{font-size:14px;color:var(--gold);align-self:center}
+footer{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px) 40px;font-size:13px;color:var(--soft)}
+@media(max-width:860px){main{grid-template-columns:1fr}}
+@media(max-width:600px){.cards{grid-template-columns:1fr}.sig{text-align:left}}
+@media(prefers-reduced-motion:reduce){.mk{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div><h1>Avaliador de preço <i>por m²</i></h1><p>Studios e flats em Curitiba · compare o valor pedido com o mercado</p></div>
+  <div class="sig">Zildo <i>Jr.</i><small>IMÓVEIS · CURITIBA · CRECI F57867</small></div>
+</header>
+<main>
+<form id="f" autocomplete="off">
+  <div class="seg" role="group" aria-label="Operação">
+    <button type="button" id="b-venda" data-op="venda" aria-pressed="true">Venda</button>
+    <button type="button" id="b-compra" data-op="compra" aria-pressed="false">Compra</button>
+  </div>
+  <label>Região
+    <select id="reg"></select>
+  </label>
+  <label>Tipo do imóvel
+    <select id="tipo"><option value="pronto">Pronto / usado</option><option value="planta">Na planta / lançamento</option></select>
+  </label>
+  <div class="row2">
+    <label>Metragem (m²)<input id="m2" inputmode="decimal" value="24"></label>
+    <label>Valor do cliente (R$)<input id="val" inputmode="numeric" value="215.000"></label>
+  </div>
+  <label>Referência de mercado (R$/m²)
+    <input id="ref" inputmode="numeric">
+    <span class="hint" id="refsrc"></span>
+  </label>
+  <details><summary>Ajustar a largura da faixa normal</summary>
+    <label style="margin-top:8px">Faixa normal: ± <span id="bv">5</span>% em torno da referência
+      <input id="band" type="range" min="2" max="12" step="1" value="5"></label>
+  </details>
+</form>
+
+<section class="res" aria-live="polite">
+  <div class="verdict">
+    <span class="tag" id="tag">—</span>
+    <h2 id="vt">—</h2>
+    <p id="vd"></p>
+    <div class="big">
+      <div><b id="pm2">—</b><span>valor do cliente por m²</span></div>
+      <div><b id="rm2">—</b><span>referência de mercado por m²</span></div>
+      <div><b id="dif">—</b><span>diferença</span></div>
+    </div>
+  </div>
+  <div class="gauge" aria-hidden="true">
+    <div class="mk" id="mk"><span id="mkl">Cliente</span></div>
+    <div class="bar"><i></i><i></i><i></i></div>
+    <div class="zl" id="zl"></div>
+  </div>
+  <div class="cards" id="cards"></div>
+  <div class="act">
+    <button type="button" class="pri" id="copy">Copiar resumo para WhatsApp</button>
+    <span class="ok" id="ok"></span>
+  </div>
+  <p class="src" id="src"></p>
+</section>
+</main>
+<footer>Referências de preço de anúncio, não de fechamento. Os percentuais das faixas são parâmetros ajustáveis, não garantia de prazo de venda. Atualize a referência sempre que fizer uma nova pesquisa na região.</footer>
+
+<script>
+{
+const R=[
+ {id:'altodaxv',n:'Alto da XV',pronto:8750,planta:13960,
+  sp:'Mediana de 12 anúncios de studios/flats de 24 m² na Rua XV de Novembro 2050/2051 (VivaReal, Imovelweb, Loft, Trovit), dez/2026',
+  sl:'Média de 4 lançamentos de studios: Manhattan Square, Connect XV, Cosmo Hype Living e Théros (dez/2026)'},
+ {id:'curitiba',n:'Curitiba (média da cidade)',pronto:11752,sp:'Índice FipeZAP, jun/2026 (todos os tamanhos de apartamento)'},
+ {id:'batel',n:'Batel',pronto:17805,sp:'Índice FipeZAP, mai/2026 (todos os tamanhos)'},
+ {id:'bigorrilho',n:'Bigorrilho',pronto:14497,sp:'Índice FipeZAP, mai/2026 (todos os tamanhos)'},
+ {id:'aguaverde',n:'Água Verde',pronto:12410,sp:'Índice FipeZAP, mai/2026 (todos os tamanhos)'},
+ {id:'outra',n:'Outra região (informar R$/m²)',pronto:0,sp:'Informe a referência da sua pesquisa'}
+];
+const $=id=>document.getElementById(id);
+const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
+const num=s=>{s=String(s).trim();if(!s)return 0;if(/,\d{1,2}$/.test(s))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(/[.\s]/g,'').replace(',','.');s=s.replace(/[^\d.]/g,'');return parseFloat(s)||0};
+const mil=v=>v>=1e6?'R$ '+(v/1e6).toLocaleString('pt-BR',{maximumFractionDigits:2})+' mi':'R$ '+(Math.round(v/500)*500/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mil';
+const fmtInt=v=>v?Math.round(v).toLocaleString('pt-BR'):'';
+$('reg').innerHTML=R.map(r=>`<option value="${r.id}">${r.n}</option>`).join('');
+let refTouched=false;
+function regObj(){return R.find(r=>r.id===$('reg').value)||R[0]}
+function setRef(){const r=regObj(),t=$('tipo').value;
+ let v=t==='planta'&&r.planta?r.planta:r.pronto,s=t==='planta'&&r.planta?r.sl:r.sp;
+ if(t==='planta'&&!r.planta&&r.pronto)s+=' · sem referência de lançamento nesta região: usando o valor geral';
+ $('ref').value=fmtInt(v);$('refsrc').textContent=s;refTouched=false}
+let OP='venda';function op(){return OP}
+function setOp(v){OP=v==='compra'?'compra':'venda';document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.op===OP)))}
+function calc(){
+ const m2=num($('m2').value),val=num($('val').value),ref=num($('ref').value),b=+$('band').value/100,o=op();
+ $('bv').textContent=$('band').value;
+ save();
+ if(!m2||!val||!ref){$('tag').textContent='Preencha os campos';$('vt').textContent='Aguardando dados';$('vd').textContent='Informe metragem, valor e a referência de mercado.';['pm2','rm2','dif'].forEach(i=>$(i).textContent='—');$('cards').innerHTML='';return}
+ const pm=val/m2,d=pm/ref-1,base=ref*m2,lo=base*(1-b),hi=base*(1+b);
+ $('pm2').textContent=brl(pm);$('rm2').textContent=brl(ref);$('dif').textContent=(d>0?'+':'')+(d*100).toFixed(1).replace('.',',')+'%';
+ let z=d<-b?0:d>b?2:1;
+ const V=o==='venda'?[
+  ['Venda rápida','Preço abaixo da faixa de mercado',`Abaixo da média em ${Math.abs(d*100).toFixed(0)}%. Tende a girar rápido, mas pode estar deixando dinheiro na mesa. Avalie subir para perto de ${brl(lo)}.`],
+  ['Venda normal','Preço dentro da faixa de mercado','Competitivo com os anúncios da região. Prazo de venda dentro do normal para o perfil do imóvel.'],
+  ['Venda mais demorada','Preço acima da faixa de mercado',`Acima da média em ${(d*100).toFixed(0)}%. Precisa de diferencial claro (mobiliado, vista, vaga, andar alto) ou de ajuste para perto de ${brl(hi)}.`]
+ ]:[
+  ['Oportunidade','Preço abaixo da faixa de mercado',`Abaixo da média em ${Math.abs(d*100).toFixed(0)}%. Vale agir rápido, conferindo documentação, estado e motivo do preço.`],
+  ['Preço de mercado','Preço dentro da faixa de mercado',`Justo para a região. Espaço de negociação pequeno; mire em torno de ${brl(base)}.`],
+  ['Acima do mercado','Preço acima da faixa de mercado',`Acima da média em ${(d*100).toFixed(0)}%. Há margem para negociar em direção a ${brl(base)}.`]
+ ];
+ $('tag').textContent=V[z][1];$('vt').innerHTML=V[z][0].replace(/ (\S+)$/,' <i>$1</i>');$('vd').textContent=V[z][2];
+ const min=ref*(1-3*b),max=ref*(1+3*b),pos=Math.max(2,Math.min(98,(pm-min)/(max-min)*100));
+ $('mk').style.left=pos+'%';$('mkl').style.transform=`translateX(-${pos}%)`;$('mkl').textContent='Cliente: '+brl(val);
+ const names=o==='venda'?['Rápida','Normal','Demorada']:['Oportunidade','Mercado','Acima'];
+ $('zl').innerHTML=`<span>${names[0]}</span><span>${names[1]}</span><span>${names[2]}</span>`;
+ const C=o==='venda'?[
+  ['Venda rápida','var(--z1)',`até <b>${mil(lo)}</b>`,`até ${brl(ref*(1-b))}/m²`],
+  ['Venda normal','var(--z2)',`<b>${mil(lo)}</b> a <b>${mil(hi)}</b>`,`média de mercado: ${brl(base)}`],
+  ['Mais demorada','var(--z3)',`acima de <b>${mil(hi)}</b>`,`acima de ${brl(ref*(1+b))}/m²`]
+ ]:[
+  ['Oportunidade','var(--z1)',`até <b>${mil(lo)}</b>`,`até ${brl(ref*(1-b))}/m²`],
+  ['Preço de mercado','var(--z2)',`<b>${mil(lo)}</b> a <b>${mil(hi)}</b>`,`média de mercado: ${brl(base)}`],
+  ['Acima do mercado','var(--z3)',`acima de <b>${mil(hi)}</b>`,`acima de ${brl(ref*(1+b))}/m²`]
+ ];
+ $('cards').innerHTML=C.map((c,i)=>`<div class="card${i===z?' on':''}"><h3><span class="dot" style="background:${c[1]}"></span>${c[0]}</h3><div class="v">${c[2]}</div><p>${c[3]}${i===z?' · <b>valor do cliente aqui</b>':''}</p></div>`).join('');
+ $('src').textContent='Referência: '+(refTouched?'valor informado manualmente':$('refsrc').textContent)+'.';
+ window._sum=`*Avaliação de preço · ${regObj().n}*\nOperação: ${o==='venda'?'Venda':'Compra'} · ${$('tipo').selectedOptions[0].text}\nImóvel: ${String(m2).replace('.',',')} m² · valor do cliente ${brl(val)} (${brl(pm)}/m²)\nReferência de mercado: ${brl(ref)}/m² → média ${brl(base)}\nResultado: ${V[z][0]} (${(d>0?'+':'')+(d*100).toFixed(1).replace('.',',')}%)\n${C.map(c=>`• ${c[0]}: ${c[2].replace(/<\/?b>/g,'')}`).join('\n')}\n\nZildo Jr. · Corretor em Curitiba · CRECI F57867`;
+}
+function save(){try{localStorage.setItem('zj-aval',JSON.stringify({op:op(),reg:$('reg').value,tipo:$('tipo').value,m2:$('m2').value,val:$('val').value,ref:$('ref').value,band:$('band').value,t:refTouched}))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem('zj-aval')||'null');if(!s)return false;
+ setOp(s.op);
+ if(R.some(r=>r.id===s.reg))$('reg').value=s.reg;$('tipo').value=s.tipo==='planta'?'planta':'pronto';
+ setRef();$('m2').value=s.m2||'';$('val').value=s.val||'';$('band').value=s.band||5;
+ if(s.t){$('ref').value=s.ref||'';refTouched=true}return true}catch(e){return false}}
+if(!load())setRef();
+$('reg').addEventListener('change',()=>{setRef();calc()});
+$('tipo').addEventListener('change',()=>{setRef();calc()});
+$('ref').addEventListener('input',()=>{refTouched=true;calc()});
+['m2','val','band'].forEach(i=>$(i).addEventListener('input',calc));
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{setOp(b.dataset.op);calc()}));
+$('val').addEventListener('blur',()=>{const v=num($('val').value);if(v)$('val').value=fmtInt(v)});
+$('ref').addEventListener('blur',()=>{const v=num($('ref').value);if(v)$('ref').value=fmtInt(v)});
+$('f').addEventListener('submit',e=>e.preventDefault());
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(window._sum||'');$('ok').textContent='Resumo copiado.'}catch(e){$('ok').textContent='Não foi possível copiar neste navegador.'}});
+calc();
+}
+</script>
+</body>
+</html>
